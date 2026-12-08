@@ -213,7 +213,7 @@
     "@types/vscode": "^1.108.0",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
-    "@vscode/vsce": "^3.9.2",
+    "@vscode/vsce": "^4.1.1",
     "adm-zip": "^0.6.1",
     "esbuild": "^0.27.1",
     "eslint": "^9.39.1",
@@ -224,5 +224,12 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/Software-Improvement-Group/sigrid-vscode-extension.git"
+  },
+  "allowScripts": {
+    "esbuild@0.27.2": true,
+    "@vscode/vsce-sign@2.1.1": true
+  },
+  "overrides": {
+    "serialize-javascript": "^7.1.5"
   }
 }

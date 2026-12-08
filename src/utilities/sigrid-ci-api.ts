@@ -4,6 +4,10 @@ export function buildSigridApiBaseUrl(sigridUrl: string): string {
     return `${sigridUrl.replace(/\/+$/, '')}/${SIGRID_API_BASE_RELATIVE_URL}`;
 }
 
+export function buildSigridAuthApiBaseUrl(sigridUrl: string): string {
+    return `${sigridUrl.replace(/\/+$/, '')}/rest/auth/api`;
+}
+
 export function buildLicensesUrl(sigridUrl: string, customer: string): string {
     return `${buildSigridApiBaseUrl(sigridUrl)}/licenses/${encodeURIComponent(customer)}`;
 }

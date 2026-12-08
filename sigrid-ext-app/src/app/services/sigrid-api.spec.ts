@@ -114,4 +114,26 @@ describe('SigridApi', () => {
 
     await expect(result).resolves.toBeUndefined();
   });
+
+  it('canEditFindings() is false for a viewer', async () => {
+    const result = service.canEditFindings();
+    transport.expectOne(['user-capabilities']).flush({role: 'VIEWER'});
+    await expect(result).resolves.toBe(false);
+  });
+
+  it('canEditFindings() is false when the user has no role on the system (403)', async () => {
+    const result = service.canEditFindings();
+    transport.expectOne(['user-capabilities']).flush(undefined, {status: 403});
+    await expect(result).resolves.toBe(false);
+  });
+
+  it('canEditFindings() stays true for other roles and for other failures', async () => {
+    const editor = service.canEditFindings();
+    transport.expectOne(['user-capabilities']).flush({role: 'MAINTAINER'});
+    await expect(editor).resolves.toBe(true);
+
+    const failed = service.canEditFindings();
+    transport.expectOne(['user-capabilities']).flush(undefined, {status: 500});
+    await expect(failed).resolves.toBe(true);
+  });
 });

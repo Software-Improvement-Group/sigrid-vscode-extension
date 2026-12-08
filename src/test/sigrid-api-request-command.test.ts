@@ -105,6 +105,19 @@ suite('SigridApiRequestCommand', () => {
         assert.ok(calledUrl.endsWith('/rest/analysis-results/api/v1/architecture-quality/acme/my%20system/raw'), calledUrl);
     });
 
+    test('requests user capabilities from the auth API', async () => {
+        let calledUrl = '';
+        globalThis.fetch = async (url: any) => {
+            calledUrl = String(url);
+            return fakeResponse(200, '{"role":"VIEWER"}');
+        };
+        const { webview } = createFakeWebview();
+
+        await execute({ requestId: 'r8', method: 'GET', path: ['user-capabilities'] }, webview);
+
+        assert.strictEqual(calledUrl, 'https://sigrid-says.com/rest/auth/api/user-capabilities/acme/my%20system');
+    });
+
     test('reports status 0 when the request fails', async () => {
         globalThis.fetch = async () => { throw new Error('network down'); };
         const { webview, messages } = createFakeWebview();
