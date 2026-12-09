@@ -1,4 +1,5 @@
 import {inject, Injectable} from '@angular/core';
+import {SigridApiError} from '../models/sigrid-api-message';
 import {SigridApiTransport} from './sigrid-api-transport';
 import {OpenSourceHealthResponse} from '../models/open-source-health-dependency';
 import {SecurityFindingResponse} from '../models/security-finding';
@@ -40,5 +41,15 @@ export class SigridApi {
 
   editFinding(findingId: string, request: FindingRequest) {
     return this.transport.request<void>({method: 'PATCH', path: ['findings', findingId], body: request});
+  }
+
+  /** Only an explicit viewer or a 403 (no role on the system) is read-only; other failures stay editable as the backend enforces it anyway. */
+  async canEditFindings(): Promise<boolean> {
+    try {
+      const capabilities = await this.transport.request<{role?: string}>({method: 'GET', path: ['user-capabilities']});
+      return capabilities?.role?.toUpperCase() !== 'VIEWER';
+    } catch (error) {
+      return !(error instanceof SigridApiError && error.status === 403);
+    }
   }
 }

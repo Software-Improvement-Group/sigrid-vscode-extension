@@ -1,6 +1,6 @@
 import {DataState} from '../models/data-state';
 import {SigridFinding} from '../models/sigrid-finding';
-import {computed, Directive, HostListener, inject, OnInit, Signal} from '@angular/core';
+import {computed, Directive, HostListener, inject, OnInit, signal, Signal} from '@angular/core';
 import {SigridConfiguration} from '../services/sigrid-configuration';
 import {toObservable} from '@angular/core/rxjs-interop';
 import {FindingStatusEmoji} from '../models/finding-status';
@@ -10,6 +10,7 @@ import {pascalCaseToTitleCase} from '../utilities/string';
 import {sortBySeverity} from '../utilities/severity-sort';
 import {FindingSelection} from '../services/finding-selection';
 import {FixWithAi} from '../services/fix-with-ai';
+import {SigridApi} from '../services/sigrid-api';
 import {SelectedFinding} from '../models/selected-finding';
 
 type FindingItem<T> = T extends readonly (infer U)[] ? U : T;
@@ -18,6 +19,9 @@ type FindingItem<T> = T extends readonly (infer U)[] ? U : T;
 export abstract class FindingComponent<T> implements OnInit {
   private sigridConfiguration = inject(SigridConfiguration);
   private fixWithAi = inject(FixWithAi);
+  private sigridApi = inject(SigridApi);
+  /** Viewers cannot edit findings, so the edit button is hidden for them. */
+  protected readonly canEdit = signal(true);
   protected filterService = inject(FindingFilterService);
   protected selectionService = inject(FindingSelection);
   protected readonly canFixWithAi = this.fixWithAi.isAvailable;
@@ -78,6 +82,7 @@ export abstract class FindingComponent<T> implements OnInit {
     this.isConfigValid$.subscribe(isValid => {
       if (isValid) {
         this.loadData();
+        this.sigridApi.canEditFindings().then(canEdit => this.canEdit.set(canEdit));
       }
     });
   }

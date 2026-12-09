@@ -2,7 +2,7 @@ import { SecretStorage } from "vscode";
 import { getSigridConfiguration } from "./configuration";
 import { SECRET_KEYS } from "./secrets";
 import { getSecret } from "./scoped-secrets";
-import { buildBearerAuthHeader, buildSigridApiBaseUrl } from "./sigrid-ci-api";
+import { buildBearerAuthHeader, buildSigridApiBaseUrl, buildSigridAuthApiBaseUrl } from "./sigrid-ci-api";
 
 export type SigridApiMethod = 'GET' | 'PATCH';
 
@@ -21,7 +21,8 @@ export interface SigridApiResponse {
     body?: unknown;
 }
 
-const ALLOWED_RESOURCES = ['osh-findings', 'security-findings', 'refactoring-candidates', 'findings', 'architecture-quality'];
+const USER_CAPABILITIES = 'user-capabilities';
+const ALLOWED_RESOURCES = ['osh-findings', 'security-findings', 'refactoring-candidates', 'findings', 'architecture-quality', USER_CAPABILITIES];
 const ALLOWED_METHODS: SigridApiMethod[] = ['GET', 'PATCH'];
 
 export async function callSigridApi(request: SigridApiRequest, secrets: SecretStorage): Promise<SigridApiResponse> {
@@ -51,7 +52,12 @@ function buildRequestUrl(path: string[]): string {
     const config = getSigridConfiguration();
     const [resource, ...segments] = path;
     const encoded = [resource, config.customer, config.system, ...segments].map(encodeURIComponent);
-    return `${buildSigridApiBaseUrl(config.sigridUrl)}/${encoded.join('/')}`;
+    return `${resolveBaseUrl(resource, config.sigridUrl)}/${encoded.join('/')}`;
+}
+
+/** The user-capabilities endpoint lives on the auth API, not the analysis-results API. */
+function resolveBaseUrl(resource: string, sigridUrl: string): string {
+    return resource === USER_CAPABILITIES ? buildSigridAuthApiBaseUrl(sigridUrl) : buildSigridApiBaseUrl(sigridUrl);
 }
 
 function buildRequestInit(request: SigridApiRequest, apiKey: string): RequestInit {
